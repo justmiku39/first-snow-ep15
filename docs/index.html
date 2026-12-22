@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="初雪，一份 C++17 格斗程序。对战《AI 算法对抗大赛》第十五集武林大会中的选手，逐局复盘、查看排名与训练过程。独立复测。">
+<title>初雪 · 武林大会 | First Snow</title>
+<link rel="icon" href="art/snow.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#standings">跳到成绩</a>
+<header><nav class="bound">
+<a class="brand" href="#home"><img src="art/snow.svg" width="31" height="31" alt=""><b>初雪</b><span>FIRST SNOW</span></a>
+<div class="navlinks"><a href="#standings">排行榜</a><a href="#replays">回放</a><a href="#logbook">逐局记录</a><a href="#method">训练与复测</a></div>
+<a class="git" href="https://github.com/justmiku39/first-snow-ep15" target="_blank" rel="noopener">GitHub <span>↗</span></a>
+</nav></header>
+<main id="home">
+<div class="hero"><div class="sky"></div><div class="bound">
+<div class="eyebrow"><i></i> AI 算法对抗大赛　/　第十五集　·　独立复测</div>
+<h1>初雪<span>武林大会</span></h1><p>出拳只需五帧，看见对手却要晚六帧。<br>两张神经网络预测对方的动作，一份 C++ 程序决定如何出招。</p>
+<div class="hero-actions"><a href="#replays" class="btn light"><span class="play">▶</span> 看对战回放</a><a href="https://github.com/justmiku39/first-snow-ep15" class="btn ghost" id="readSource" target="_blank" rel="noopener">阅读源码　↗</a></div>
+</div></div>
+<div class="bound beneath">
+<div class="switcher"><div id="versions" role="group" aria-label="切换比赛版本"></div><span id="scope"></span></div>
+<div id="scores" class="metrics"></div>
+<div class="note" id="methodHint"></div>
+<noscript>请开启 JavaScript，以便在浏览器中读取战报和回放。</noscript>
+<section id="standings">
+<div class="heading"><div><div class="kicker">01　 /　 RESULTS</div><h2>擂台排名</h2><p id="tableContext"></p></div>
+<select id="sort" aria-label="榜单排序"><option value="rating">按综合分排序</option><option value="duel_rating">按单挑分排序</option><option value="ffa_rating">按混战分排序</option><option value="rate">按初雪得分率排序</option></select></div>
+<div class="grid">
+<div class="panel scroll"><table id="ranking"><thead><tr><th>名次</th><th>选手</th><th>综合分</th><th>单挑</th><th>混战</th><th>初雪对其得分率</th></tr></thead><tbody id="table"></tbody></table></div>
+<div class="sticky"><div class="panel detail" id="duel"></div>
+<div class="remark" id="interval"></div></div>
+</div></section>
+<section id="replays">
+<div class="heading"><div><div class="kicker">02　 /　 REPLAYS</div><h2>回放精选</h2><p>从真实裁判记录重绘。可以慢放，查看关键命中，或用方向键前后逐帧移动。</p></div></div>
+<div class="film" id="clips"></div>
+</section>
+<section id="extras" hidden><div class="heading"><div><div class="kicker">03　 /　 EXHIBITIONS</div><h2>高手加赛</h2><p>三对一双方总生命均为 3,000 点，开启友伤。以下结果单独统计。</p></div></div><div class="three" id="extraCards"></div></section>
+<section id="logbook"><div class="heading"><div><div class="kicker">04　 /　 MATCH LOG</div><h2>逐局记录</h2><p id="logHelp"></p></div><a id="download" class="textlink" href="#">下载脱敏数据 ↗</a></div>
+<div class="panel"><div class="filters"><select id="mode" aria-label="比赛模式"></select><select id="op" aria-label="对手"></select><select id="map" aria-label="地图"></select><select id="outcome" aria-label="比赛结果"><option value="">全部结果</option><option value="1">胜出</option><option value="0.5">平局或并列第一</option><option value="0">落败或未夺冠</option></select><select id="seat" aria-label="初雪座位"><option value="">全部座位</option><option value="0">0 号位</option><option value="1">1 号位</option><option value="2">2 号位</option><option value="3">3 号位</option></select><button id="reset" class="mutebtn">重置条件</button></div>
+<div class="scroll"><table class="ledger"><thead><tr><th>局号</th><th>模式</th><th>其他选手</th><th>地图</th><th>种子</th><th>座位</th><th>结果</th><th>余血</th><th>击杀</th><th>时长</th></tr></thead><tbody id="records"></tbody></table></div>
+<div class="paging"><span id="num"></span><div><button id="prev" aria-label="上一页">←</button><span id="page"></span><button id="next" aria-label="下一页">→</button></div></div></div>
+</section>
+<section id="method"><div class="heading"><div><div class="kicker">05　 /　 FIELD NOTES</div><h2>训练与复测</h2></div></div>
+<div id="about"></div>
+<div id="sources"><a href="https://www.bilibili.com/video/BV1xESczXENK/" target="_blank" rel="noopener">原视频 ↗</a><a href="https://arena.meowllm.top/ep15/" target="_blank" rel="noopener">官方试玩 ↗</a><a href="https://github.com/chen-006/meow-ai-arena/tree/8368186ced430649a8d615022792804e96727209/fight" target="_blank" rel="noopener">原版裁判和规则 ↗</a><a id="dataLink" href="#">榜单 CSV ↓</a></div>
+</section>
+<footer><span>初雪 · 独立复测　 /　项目由 Codex 协助开发</span><a href="#home">返回顶部 ↑</a></footer></div></main>
+<dialog id="viewer" aria-labelledby="clipName">
+<div class="vh"><div><h3 id="clipName"></h3><p id="clipInfo"></p></div><button id="close" aria-label="关闭">×</button></div>
+<div id="vstage"><canvas width="1440" height="790" id="arena" aria-label="战斗复盘的二维示意图"></canvas><div id="ending" hidden></div></div>
+<div id="timeline"><div id="marks"></div><input id="slider" aria-label="回放进度" type="range" min="0" max="1800" step="1" value="0"></div>
+<div class="controls"><button id="toggle">播放</button><button id="less" aria-label="后退 1 帧">−1 帧</button><button id="more" aria-label="前进 1 帧">+1 帧</button><select id="speed" aria-label="播放倍速"><option>.25×</option><option>.5×</option><option selected>1×</option><option>2×</option><option>4×</option><option>8×</option></select><span id="timer"></span><button id="highlight">下一次命中</button><button id="last">最后 5 秒</button></div>
+<p id="eventInfo"></p></dialog>
+<div role="status" id="notice" hidden></div>
+<!-- versions -->
+<script src="data/v1.js"></script>
+<!-- end versions -->
+<script src="app.js"></script>
+<script src="replay.js"></script>
+</body></html>
