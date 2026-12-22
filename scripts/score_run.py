@@ -59,20 +59,40 @@ def main():
     cli.add_argument("version", nargs="?", default="v1")
     cli.add_argument("--base", type=Path, help="optional historical matches in jsonl.gz")
     cli.add_argument("--bootstrap", type=int, default=0, help="set 1000 for intervals")
+    cli.add_argument("--retest", action="store_true", help="substitute the separately logged timing retests")
     args = cli.parse_args()
     folder = REPO / "results" / args.version
     data = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
     matches = verify(data, jsonlines(folder / "matches.jsonl.gz"), args.version)
+    if args.retest:
+        audit = json.loads((folder / "validation.json").read_text(encoding="utf-8"))
+        timing = audit["timing"]
+        if not timing["original_count"]:
+            cli.error("No timing exceptions in this run")
+        replacements = jsonlines(folder / "timing.jsonl.gz")
+        def fixture(g):
+            return g["group"], g["map"], g["seed"], tuple(g["names"]), g["boss"]
+        lookup = {fixture(g): g for g in replacements}
+        bad = [g for g in matches if any(
+            p["status"] != "ok" or p["faults_total"] or p["timeouts"] or p["invalid"]
+            for p in g["players"])]
+        assert len(bad) == len(lookup) == len(replacements) == timing["original_count"]
+        assert set(lookup) == {fixture(g) for g in bad}
+        matches = [lookup.get(fixture(g), g) for g in matches]
     sys.path.insert(0, str(args.fight.resolve() / "tournament"))
     import rating
     import score
     results = args.fight / "results"
     seed = json.loads((results / "总榜20_成绩.json").read_text(encoding="utf-8"))["draw_seed"]
     if args.base:
+        if "base_sha256" in data:
+            assert hashlib.sha256(args.base.read_bytes()).hexdigest() == data["base_sha256"], "Historical file SHA-256"
         history = jsonlines(args.base)
         seed = data.get("expansion_seed", seed)
         players = data.get("base_players", sorted({k for r in history for k in r["names"]}))
     else:
+        if data.get("base_players"):
+            cli.error("This version requires --base ../meow-arena-ep15/full30/matches.jsonl.gz")
         history = score.load_rows("总榜20")
         players = list(json.loads((results / "总榜20_编译.json").read_text(encoding="utf-8")))
     assert len(history) == data["ranking"]["raw"], "Check the historical data source"
@@ -85,6 +105,14 @@ def main():
         score.observations(history + matches), players, lot, seed, boot=args.bootstrap
     )
     baseline = data["ranking"]
+    if args.retest:
+        now = report["players"][data["entry"]]
+        assert report["ranking"][:3] == timing["order"]
+        assert now["rank"] == timing["result"]["rank"]
+        for field in ("duel_rating", "ffa_rating", "rating"):
+            assert math.isclose(now[field], timing["result"][field], abs_tol=1e-5)
+        print(f"Timing retests only. Rank {now['rank']}, rating {now['rating']:+.3f}. Official run unchanged.")
+        return
     assert report["ranking"] == baseline["ranking"]
     for key in report["ranking"]:
         result = report["players"][key]

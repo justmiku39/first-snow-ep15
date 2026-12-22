@@ -4161,7 +4161,7 @@
     "rank_ci95": null
   },
   "version": "v1",
-  "name": "初版",
+  "name": "初版 · 21 席",
   "title": {
     "gptnormal": "GPT-6.3 · 一小时",
     "gptfull": "GPT-6.3 · 两小时",
@@ -4184,6 +4184,10 @@
     "k2": "K2 Horizon",
     "sarvam": "Sarvam",
     "cohere": "Cohere Command A+"
+  },
+  "scoreDetail": {
+    "outscored": 132,
+    "source": "original"
   },
   "source": "players/v1/player.cpp",
   "auditNote": "全部 8,715,757 个模拟步逐帧核验通过。有故障的 7 局降低并行数重打后无故障，胜负不变。",

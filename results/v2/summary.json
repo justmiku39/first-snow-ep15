@@ -4173,6 +4173,10 @@
     "sarvam": "Sarvam",
     "cohere": "Cohere Command A+"
   },
+  "scoreDetail": {
+    "outscored": 144,
+    "source": "original"
+  },
   "source": "players/v2/player.cpp",
   "auditNote": "原判 5,952 局无故障。用原引擎逐帧回放 9,714,082 个模拟步，角色、物件和终局判定一致。",
   "matchNote": "面对一小时版 GPT 的锁链，初版只赢 17 局，优化版赢了 152 局。对两小时版 GPT 的瞬身，初雪在 0 号位赢 120 局，1 号位赢 58 局。相同输入同时触发锁定技时，先结算的一方可能占优。"

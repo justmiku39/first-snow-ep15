@@ -1,0 +1,31 @@
+﻿对手代号,对手名称,验证赛同场次数,初雪得分更高,同分,初雪得分更低,两两得分率
+gptfull,GPT-6.3 · 两小时,36,9,11,16,0.4027778
+gptnormal,GPT-6.3 · 一小时,36,12,10,14,0.4722222
+nova,GPT-6.3 Astra Low,36,15,8,13,0.5277778
+opus56,Opus 5.6,36,23,4,9,0.6944444
+opus56X,Opus 5.6 XHigh,36,28,3,5,0.8194444
+gptfish,GPT-6.3 · 十分钟,36,24,9,3,0.7916667
+helium,Helium,36,31,2,3,0.8888889
+neonX,Gemini 4 Neon XHigh,36,32,3,1,0.9305556
+deepseek,DeepSeek V4.1 Flash,36,36,0,0,1.0
+opus,Opus 5.5,36,32,3,1,0.9305556
+doubao,豆包 Seed Evolving,36,34,2,0,0.9722222
+heliumX,Helium XHigh,36,32,2,2,0.9166667
+neon,Gemini 4 Neon,36,29,5,2,0.875
+terra,Terra Max,36,31,3,2,0.9027778
+opusH,Opus 5.5 XHigh,36,30,5,1,0.9027778
+grokH,Grok 4.7 XHigh,36,33,2,1,0.9444444
+glm,GLM-5.4,36,34,2,0,0.9722222
+dsh,DS Flash · Harness,36,33,1,2,0.9305556
+workbuddy,DS Flash · WorkBuddy,36,32,0,4,0.8888889
+kimi,Kimi K3.1 Pro,36,33,2,1,0.9444444
+minimax,MiniMax M4,36,31,4,1,0.9166667
+qwen,千问 Qwen4 Max,36,35,0,1,0.9722222
+mistral,Mistral Large 4,36,34,2,0,0.9722222
+dsH,DS Flash · OpenCode,36,36,0,0,1.0
+mistral5,Mistral 5 Flash,36,36,0,0,1.0
+mimo,MiMo v2.6 Pro,36,34,2,0,0.9722222
+motif,Motif 3,36,36,0,0,1.0
+k2,K2 Horizon,36,34,1,1,0.9583333
+sarvam,Sarvam,36,35,0,1,0.9722222
+cohere,Cohere Command A+,36,36,0,0,1.0

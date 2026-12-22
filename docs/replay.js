@@ -68,9 +68,10 @@ function card(c,g,i){
  c.fillStyle='#071e2c';c.fillRect(0,y,w,h-y);c.fillStyle='#b1d4df';c.fillRect(0,y,w,3);
  let n=g.names.length;
  const pos=n===2?[.275,.706]:[.14,.36,.66,.86];
+ const swatches=[...accents];[swatches[0],swatches[g.seat]]=[swatches[g.seat],swatches[0]];
  pos.forEach((a,j)=>{
     const z=g.seat===j;
-    figure(c,a*w,y,Math.round(h*(n===2?.46:.36)),a<.5?1:-1,z?6:j%2?1:5,5,z?accents[0]:accents[(j+1)%4||1],false,i)
+    figure(c,a*w,y,Math.round(h*(n===2?.46:.36)),a<.5?1:-1,z?6:j%2?1:5,5,swatches[j],false,i)
  });
  label(c,maps[g.mp]+'   /   '+contexts[g.kind],22,34,20,600,'#ecf5f7');
  label(c,(g.steps/30).toFixed(1)+' s',w-21,h-17,19,550,'#deeaf1','right');
@@ -174,7 +175,7 @@ function play(v){
  if(v)request=requestAnimationFrame(step);
 }
 function seek(t,run=false){if(!trace)return;at=clamp(Math.floor(t),0,film.steps);drawGame();play(run&&at<film.steps)}
-async function watch(i){
+async function watch(i,frame=null){
  const round=++token,g=data.clips[i];if(!g)return;
  try{
     const raw=await decodeJson(g.frames);if(round!==token||g!==data.clips[i])return;
@@ -188,11 +189,32 @@ async function watch(i){
     $('marks').innerHTML=strikes.map(t=>'<i style="left:'+(t/g.steps*100)+'%"></i>').join('');
     if(!stage.open)stage.showModal();
     stage.focus();$('highlight').disabled=!strikes.length;
-    seek(g.focus==='last'?g.steps-150:0,true);
+    $('shareURL').hidden=true;$('share').textContent='复制此帧链接';
+    if(frame!==null&&Number.isInteger(frame))seek(frame);
+    else seek(g.focus==='last'?g.steps-150:0,true);
  }catch(e){notify('无法播放，请用新版浏览器打开战报。');console.error(e)}
 }
 $('clips').onclick=e=>{let c=e.target.closest('button');if(c)watch(Number(c.dataset.key))};
-stage.onclose=()=>{token++;play(false);trace=null};
+stage.onclose=()=>{
+ token++;play(false);trace=null;
+ if(location.protocol!=='file:'&&new URLSearchParams(location.search).has('clip')){
+   history.replaceState(null,'','?v='+encodeURIComponent(data.version)+'#replays');
+ }
+};
+$('share').onclick=async()=>{
+ play(false);
+ const u=new URL('https://justmiku39.github.io/first-snow-ep15/');
+ u.searchParams.set('v',data.version);u.searchParams.set('clip',film.id);
+ u.searchParams.set('frame',String(at));u.hash='replays';
+ const field=$('shareURL');field.value=u.href;
+ try{
+   await navigator.clipboard.writeText(u.href);
+   $('share').textContent='已复制';
+   setTimeout(()=>$('share').textContent='复制此帧链接',2000);
+ }catch{
+   field.hidden=false;field.focus();field.select();
+ }
+};
 $('close').onclick=()=>stage.close();
 $('toggle').onclick=()=>{play(!showing);stage.focus()};
 $('less').onclick=()=>seek(at-1);$('more').onclick=()=>seek(at+1);
@@ -200,8 +222,13 @@ $('last').onclick=()=>seek(film.steps-150,true);
 $('highlight').onclick=()=>{let k=strikes.find(i=>i>at+2)??strikes[0];seek(Math.min(k+1,film.steps))};
 timebar.oninput=()=>seek(Number(timebar.value));
 document.addEventListener('keydown',e=>{
- if(!stage.open||!trace||e.target.matches('select'))return;
+ if(!stage.open||!trace||e.target.matches('select,input[readonly]'))return;
  if(e.code==='Space'){e.preventDefault();play(!showing)}
  if(['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();seek(at+(e.code==='ArrowLeft'?-1:1)*(e.shiftKey?30:1))}
 });
-loadVersion(new URLSearchParams(location.search).get('v'));
+const query=new URLSearchParams(location.search);
+startPublicVersion(query.get('v')||SNOW[0].version);
+const firstClip=data.clips.findIndex(c=>c.id===query.get('clip'));
+if(firstClip>=0&&(!query.has('v')||query.get('v')===data.version)){
+ watch(firstClip,query.has('frame')?Number(query.get('frame')):null);
+}
