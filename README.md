@@ -4,9 +4,11 @@
 
 # 初雪 · First Snow
 
+[English README](README.en.md)　·　[English match report](https://justmiku39.github.io/first-snow-ep15/?lang=en)
+
 单文件 C++17 格斗 Bot，挑战《AI 算法对抗大赛》第 15 集武林大会。
 
-[**打开互动战报**](https://justmiku39.github.io/first-snow-ep15/)　·　[查看新版源码](players/v3/player.cpp)　·　[完整榜单](results/v3/ranking.csv)　·　[上游项目](https://github.com/chen-006/meow-ai-arena/tree/8368186ced430649a8d615022792804e96727209/fight)
+[**打开互动战报**](https://justmiku39.github.io/first-snow-ep15/?lang=zh)　·　[查看新版源码](players/v3/player.cpp)　·　[完整榜单](results/v3/ranking.csv)　·　[上游项目](https://github.com/chen-006/meow-ai-arena/tree/8368186ced430649a8d615022792804e96727209/fight)
 
 </div>
 
@@ -35,6 +37,8 @@
 
 [两小时版 GPT 的换边成绩](https://justmiku39.github.io/first-snow-ep15/?v=v3&op=gptfull#standings) · [Astra Low 的六图表现](https://justmiku39.github.io/first-snow-ep15/?v=v3&op=nova#standings) · [逐局记录](https://justmiku39.github.io/first-snow-ep15/?v=v3#logbook)
 
+[逐张去掉一幅地图后重算](results/v3/map-check.csv)，初雪在九次复算中有六次第一、两次第二、一次第三。去掉古寺时降至第三。历史场次和新增场次同时去掉这幅图，完整主榜始终使用九张地图。
+
 ### 21 席的口径
 
 保留节目公布的 108,672 局历史成绩，各加入 4,800 场单挑与 672 场四人战，四人赛程替入两小时版 GPT 的座位。每版另有 480 局加赛单列。开放优化版的单挑得分率由初版的 79.15% 提高到 95.13%。对一小时版 GPT 的锁链，胜场从 17 增至 152。
@@ -62,6 +66,7 @@ python -X utf8 match.py duel snow-v3.cpp strong --games 40
 $base = "../meow-arena-ep15/full30/matches.jsonl.gz"
 python -X utf8 scripts/check_records.py v3 --history $base
 python -X utf8 scripts/score_run.py ../meow-ai-arena/fight v3 --base $base
+python -X utf8 scripts/map_check.py ../meow-ai-arena/fight v3 --base $base
 python -X utf8 scripts/compare_runs.py v2 v3
 python -X utf8 scripts/check_extra.py v3
 python -X utf8 scripts/score_run.py ../meow-ai-arena/fight v3 --base $base --retest

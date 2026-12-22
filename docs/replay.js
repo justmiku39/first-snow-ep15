@@ -1,8 +1,6 @@
 'use strict';
 // Replay only. Geometry and timings come from a local trace of the unmodified referee.
-const actions=['移动','格挡','轻拳一','轻拳二','轻拳三','重击','挑飞','空轻','空重','下砸','落地','投技','摔击','被投','冲刺','受击','浮空','倒地','起身','防住','破防','技能','大招','锁定','被拉','反击','替身','倒下','蓄跳'];
 const accents=['#96f2ed','#ff9a79','#f9cf74','#c7a8ff','#ff9fd6','#95cfff'];
-const moveNames=['轻拳一','轻拳二','轻拳三','重击','挑飞','空轻','空重','下砸','投技','瞬身','气功波','架势反击','突进斩','锁链','地雷','瞬身大招','光束','反击大招','突进大招','锁链大招','地裂'];
 const stage=$('viewer'),screen=$('arena').getContext('2d'),timebar=$('slider');
 let film,trace=null,at=0,showing=false,fraction=0,prevTime=0,request=0,strikes=[],events=[],token=0;
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
@@ -82,7 +80,7 @@ function card(c,g,i){
 function renderClips(){
  $('clips').innerHTML=data.clips.map((g,i)=>{
     const other=g.names.filter(n=>n!==data.entry).map(nameOf).join(' / ');
-    return '<button data-key="'+i+'"><canvas class="thumb" aria-hidden="true" width="630" height="264"></canvas><span class="clipInfo"><span class="badge '+(g.result===0?'loss':'')+'">'+(g.result===0?'负':'胜')+'</span><b>'+safe(g.title)+'</b><span class="muted" title="'+safe(other)+'">'+safe(other)+'</span></span></button>'
+    return '<button data-key="'+i+'"><canvas class="thumb" aria-hidden="true" width="630" height="264"></canvas><span class="clipInfo"><span class="badge '+(g.result===0?'loss':'')+'">'+(g.result===0?T('负','Loss'):T('胜','Win'))+'</span><b>'+safe(titleFor(g))+'</b><span class="muted" title="'+safe(other)+'">'+safe(other)+'</span></span></button>'
  }).join('');
  $('clips').querySelectorAll('canvas').forEach((cv,i)=>card(cv.getContext('2d'),data.clips[i],i));
 }
@@ -105,7 +103,8 @@ function drawGame(){
     if(kind===2)line(c,X(x),Y(y),X(p[owner][2]>0?trace.w:0),Y(y),palette[owner]+'d0',24);
     disk(c,X(x),Y(y),kind===3?7:11,palette[owner]);
  }
- let end=at===trace.frames.length-1;
+ const tags=[];
+ const end=at===trace.frames.length-1;
  for(let j=0;j<n;j++){
     let [x,y,dir,st,f,hp,en,inv]=p[j],col=palette[j],x0=X(x),y0=Y(y);
     const cardW=(w-24)/n,l=12+cardW*j,bw=cardW-18;
@@ -118,17 +117,35 @@ function drawGame(){
         const k=(bw-8)/3;c.fillStyle='#213e50';c.fillRect(l+5+i*(k+4),71,k,6);
         c.fillStyle='#efd195';c.fillRect(l+5+i*(k+4),71,k*clamp((en-i*1000)/1000,0,1),6);
     }
-    label(c,skills[film.skill[j]]+' · '+(hp>0?actions[st]:'倒下'),l+6,106,18,520,'#b2c8d6');
+    label(c,skills[film.skill[j]]+' · '+(hp>0?actions[st]:T('倒下','KO')),l+6,106,18,520,'#b2c8d6','left',bw-100);
     label(c,hp+' HP',l+4+bw,106,19,620,'#deedef','right');
     figure(c,x0,y0,scale*1800,dir,st,f,col,inv,st===0&&at>0&&trace.frames[at-1][j][0]===x?0:at);
     if(hp>0){
-        const yLabel=y0-scale*1800-12;
-        c.fillStyle='rgba(7,28,43,.85)';
-        const txt=j===film.seat?'初雪':j+' 号';
-        const labelX=clamp(x0,28,w-28);
-        c.fillRect(labelX-24,yLabel-18,48,22);
-        label(c,txt,labelX,yLabel,16,700,col,'center');
+       const text=j===film.seat?T('初雪','Snow'):T(j+' 号','#'+j);
+       tags.push({x:x0,head:y0-scale*1800,text,col});
     }
+ }
+ // Fan out labels without moving the fighters or altering recorded positions.
+ // Reserve vertical space for a damage number during the impact flash.
+ const occupied=[];
+ for(const tag of tags.sort((a,b)=>a.x-b.x)){
+    const {x,head,text,col}=tag;
+    const nearby=tags.filter(t=>Math.abs(t.head-head)<42&&Math.abs(t.x-x)<65);
+    const crowd=nearby.length>1;
+    const shift=crowd?(nearby.indexOf(tag)-(nearby.length-1)*.5)*61:0;
+    let tx=clamp(x+shift*.64,32,w-32);
+    let ty=clamp(head-(crowd?47:15),148,h-55);
+    for(let k=0;k<tags.length;k++){
+       const other=occupied.find(r=>Math.abs(r.tx-tx)<60&&Math.abs(r.ty-ty)<26);
+       if(!other)break;
+       if(other.tx+60<w-32)tx=other.tx+60;
+       else ty=ty>=176?ty-28:ty+28;
+    }
+    occupied.push({tx,ty});
+    if(crowd||Math.abs(x-tx)>10)line(c,x,head-6,tx,ty+3,col+'ad',1.4);
+    c.fillStyle='rgba(7,28,43,.94)';
+    c.fillRect(tx-27,ty-18,54,23);
+    label(c,text,tx,ty,16,700,col,'center',49);
  }
  for(let a of events){
     if(a[0]>at)break;
@@ -146,16 +163,16 @@ function drawGame(){
     c.restore();
  }
  $('ending').hidden=!end;
- $('ending').textContent=film.result===1?(film.boss>=0?'初雪所在队获胜':'初雪获胜'):'初雪落败';
+ $('ending').textContent=film.result===1?(film.boss>=0?T('初雪所在队获胜','First Snow’s team wins'):T('初雪获胜','First Snow wins')):T('初雪落败','First Snow loses');
  timebar.value=at;
- $('timer').textContent=(at/30).toFixed(2)+' / '+(film.steps/30).toFixed(2)+' 秒　·　'+at+' 帧';
+ $('timer').textContent=(at/30).toFixed(2)+' / '+(film.steps/30).toFixed(2) + T(' 秒　·　'+at+' 帧',' s · Frame '+at);
  let ev=events.findLast(e=>e[0]<=at&&at-e[0]<80&&['HIT','BLOCK','SUPER','KO','THROW','BURST','CATCH'].includes(e[1]));
- let text='淡青色角色是初雪。空格播放或暂停，左右键逐帧，Shift + 方向键跳一秒。';
+ let text=T('淡青色角色是初雪。空格播放或暂停，左右键逐帧，Shift + 方向键跳一秒。','First Snow is in mint. Press Space to play or pause, ← or → to step one frame, or Shift and an arrow to jump one second.');
  if(ev){
    let [t,k,u,v,m,z]=ev;let name=nameOf(film.names[u]);
-   if(k==='HIT'||k==='BLOCK')text=name+'　'+(moveNames[m]||'攻击')+'　→　'+nameOf(film.names[v])+(k==='BLOCK'?' 格挡':'')+'　−'+z+' HP';
-   else text=name+'　'+({SUPER:'发动大招',THROW:'投技命中',KO:'倒下',BURST:'使用替身',CATCH:'锁链抓取'})[k];
-   text='第 '+t+' 帧　/　'+text;
+   if(k==='HIT'||k==='BLOCK')text=name+'　'+(moveNames[m]||T('攻击','Attack'))+'　→　'+nameOf(film.names[v])+(k==='BLOCK'?T(' 格挡',' blocks'):'')+'　−'+z+' HP';
+   else text=name+'　'+eventNames[k];
+   text=T('第 '+t+' 帧　/　','Frame '+t+' / ')+text;
  }
  $('eventInfo').textContent=text;
 }
@@ -168,10 +185,20 @@ function step(ts){
  }
  request=requestAnimationFrame(step);
 }
+function updateToggle(){
+ $('toggle').textContent=showing?T('暂停','Pause'):film&&at>=film.steps?T('重播','Replay'):T('播放','Play');
+}
+function refreshFilmText(){
+ $('clipName').textContent=titleFor(film)+'　·　'+maps[film.mp];
+ $('clipInfo').textContent=film.names.map(nameOf).join(' / ')+T('　·　种子 ','　·　Seed ')+film.seed+'　·　'+film.id;
+ $('shareURL').hidden=true;
+ $('share').textContent=T('复制此帧链接','Copy frame link');
+ updateToggle();
+}
 function play(v){
  cancelAnimationFrame(request);showing=v;prevTime=performance.now();fraction=0;
  if(v&&at>=film.steps)at=0;
- $('toggle').textContent=v?'暂停':film&&at>=film.steps?'重播':'播放';
+ updateToggle();
  if(v)request=requestAnimationFrame(step);
 }
 function seek(t,run=false){if(!trace)return;at=clamp(Math.floor(t),0,film.steps);drawGame();play(run&&at<film.steps)}
@@ -183,34 +210,28 @@ async function watch(i,frame=null){
     const c=art.getContext('2d');scenery(c,1440,790,g.seed);
     c.fillStyle='#071d2c';c.fillRect(0,0,1440,124);
     timebar.max=film.steps;$('speed').value='1×';
-    $('clipName').textContent=film.title+'　·　'+maps[g.mp];
-    $('clipInfo').textContent=g.names.map(nameOf).join(' / ')+'　·　种子 '+g.seed+'　·　'+g.id;
+    refreshFilmText();
     strikes=events.filter(e=>['HIT','BLOCK','THROW'].includes(e[1])).map(e=>e[0]);
     $('marks').innerHTML=strikes.map(t=>'<i style="left:'+(t/g.steps*100)+'%"></i>').join('');
     if(!stage.open)stage.showModal();
     stage.focus();$('highlight').disabled=!strikes.length;
-    $('shareURL').hidden=true;$('share').textContent='复制此帧链接';
     if(frame!==null&&Number.isInteger(frame))seek(frame);
     else seek(g.focus==='last'?g.steps-150:0,true);
- }catch(e){notify('无法播放，请用新版浏览器打开战报。');console.error(e)}
+ }catch(e){notify(T('无法播放，请用新版浏览器打开战报。','Replay unavailable. Please use a recent browser.'));console.error(e)}
 }
 $('clips').onclick=e=>{let c=e.target.closest('button');if(c)watch(Number(c.dataset.key))};
 stage.onclose=()=>{
  token++;play(false);trace=null;
- if(location.protocol!=='file:'&&new URLSearchParams(location.search).has('clip')){
-   history.replaceState(null,'','?v='+encodeURIComponent(data.version)+'#replays');
- }
+ if(new URLSearchParams(location.search).has('clip'))updateLocation(null,null,'#replays');
 };
 $('share').onclick=async()=>{
  play(false);
- const u=new URL('https://justmiku39.github.io/first-snow-ep15/');
- u.searchParams.set('v',data.version);u.searchParams.set('clip',film.id);
- u.searchParams.set('frame',String(at));u.hash='replays';
+ const u=reportLink(film,at);
  const field=$('shareURL');field.value=u.href;
  try{
    await navigator.clipboard.writeText(u.href);
-   $('share').textContent='已复制';
-   setTimeout(()=>$('share').textContent='复制此帧链接',2000);
+   $('share').textContent=T('已复制','Copied');
+   setTimeout(()=>$('share').textContent=T('复制此帧链接','Copy frame link'),2000);
  }catch{
    field.hidden=false;field.focus();field.select();
  }
@@ -223,10 +244,10 @@ $('highlight').onclick=()=>{let k=strikes.find(i=>i>at+2)??strikes[0];seek(Math.
 timebar.oninput=()=>seek(Number(timebar.value));
 document.addEventListener('keydown',e=>{
  if(!stage.open||!trace||e.target.matches('select,input[readonly]'))return;
- if(e.code==='Space'){e.preventDefault();play(!showing)}
+ if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();play(!showing)}
  if(['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();seek(at+(e.code==='ArrowLeft'?-1:1)*(e.shiftKey?30:1))}
 });
-const query=new URLSearchParams(location.search);
+const query=params;
 startPublicVersion(query.get('v')||SNOW[0].version);
 const firstClip=data.clips.findIndex(c=>c.id===query.get('clip'));
 if(firstClip>=0&&(!query.has('v')||query.get('v')===data.version)){

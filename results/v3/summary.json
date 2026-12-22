@@ -6438,7 +6438,14 @@
         "rate": 0.9166666666666666
       }
     },
-    "note": "额外 1,640 局全部使用同一份源码。单挑种子为 914001 至 914003，每张地图交换座位。四人战重新分组，30 人各出场 36 次。三对一用 25 个种子，各轮换四个座位。组队时初雪、Opus 5.6 和 Helium 挑战两小时版 GPT。单独守擂时初雪迎战 Opus 5.6、Helium 和 DeepSeek。这些对局与计分赛种子不重合，共 4 人次出现故障。另用单进程重试其中 4 局，未再出现故障，1 局的胜平负改变。验证赛统计均保留原判。"
+    "note": "额外 1,640 局全部使用同一份源码。单挑种子为 914001 至 914003，每张地图交换座位。四人战重新分组，30 人各出场 36 次。三对一用 25 个种子，各轮换四个座位。组队时初雪、Opus 5.6 和 Helium 挑战两小时版 GPT。单独守擂时初雪迎战 Opus 5.6、Helium 和 DeepSeek。这些对局与计分赛种子不重合，共 4 人次出现故障。另用单进程重试其中 4 局，未再出现故障，1 局的胜平负改变。验证赛统计均保留原判。",
+    "meta": {
+      "seed": 914001,
+      "faults": 4,
+      "repeat": 4,
+      "changed": 1,
+      "retryFaults": 0
+    }
   },
   "source": "players/v3/player.cpp",
   "base_players": [
@@ -6474,5 +6481,87 @@
     "dsh"
   ],
   "expansion_seed": "a13-ep13-1216-haixuan14",
-  "ffaNote": "按 30 席补测的方法，在新增的 672 场四人局里用初雪替换补测对手 nova，复用其余选手、种子、地图和座次。补测选手之间的直接交锋来自单挑。"
+  "ffaNote": "按 30 席补测的方法，在新增的 672 场四人局里用初雪替换补测对手 nova，复用其余选手、种子、地图和座次。补测选手之间的直接交锋来自单挑。",
+  "retests": {
+    "original_count": 1,
+    "repeat_count": 1,
+    "faults": 0,
+    "changed": 1,
+    "rank": 1,
+    "rating": 555.09047349161
+  },
+  "mapCheck": [
+    {
+      "map": "bamboo",
+      "mode": "duel",
+      "rank": 1,
+      "rating": 547.3405,
+      "gap": 0.9705,
+      "opponent": "gptfull"
+    },
+    {
+      "map": "bridge",
+      "mode": "duel",
+      "rank": 1,
+      "rating": 555.5045,
+      "gap": 8.8566,
+      "opponent": "gptfull"
+    },
+    {
+      "map": "dock",
+      "mode": "duel",
+      "rank": 2,
+      "rating": 549.4689,
+      "gap": -5.4467,
+      "opponent": "gptfull"
+    },
+    {
+      "map": "dojo",
+      "mode": "duel",
+      "rank": 1,
+      "rating": 555.585,
+      "gap": 6.1627,
+      "opponent": "gptfull"
+    },
+    {
+      "map": "rooftop",
+      "mode": "duel",
+      "rank": 1,
+      "rating": 556.4542,
+      "gap": 13.5397,
+      "opponent": "gptfull"
+    },
+    {
+      "map": "tower",
+      "mode": "duel",
+      "rank": 2,
+      "rating": 554.318,
+      "gap": -0.7083,
+      "opponent": "gptfull"
+    },
+    {
+      "map": "arena4",
+      "mode": "ffa",
+      "rank": 1,
+      "rating": 566.3414,
+      "gap": 26.6332,
+      "opponent": "gptfull"
+    },
+    {
+      "map": "harbor4",
+      "mode": "ffa",
+      "rank": 1,
+      "rating": 557.543,
+      "gap": 21.797,
+      "opponent": "gptfull"
+    },
+    {
+      "map": "temple4",
+      "mode": "ffa",
+      "rank": 3,
+      "rating": 538.3378,
+      "gap": -35.5273,
+      "opponent": "gptfull"
+    }
+  ]
 }
