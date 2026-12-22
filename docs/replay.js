@@ -203,6 +203,7 @@ function play(v){
 }
 function seek(t,run=false){if(!trace)return;at=clamp(Math.floor(t),0,film.steps);drawGame();play(run&&at<film.steps)}
 async function watch(i,frame=null){
+ window.pauseComparison?.();
  const round=++token,g=data.clips[i];if(!g)return;
  try{
     const raw=await decodeJson(g.frames);if(round!==token||g!==data.clips[i])return;

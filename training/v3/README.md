@@ -1,5 +1,7 @@
 # 31 席实验 · 训练记录
 
+[English training guide](../README.en.md)
+
 本实验在 [21 席版](../v2/) 的基础上加入十位社区对手。选手名称和程序文件不作为网络输入。两张网络的输出都参与动作选择，单局结束后不保留状态。
 
 ## 权重从哪里来
@@ -25,6 +27,8 @@ python scripts/rebuild_weights.py players/v3/player.cpp scratch/blended.inl scra
 ```
 
 脚本只拼接量化数组，未改变游戏规则。还应使用上游的 `python build.py candidate.cpp` 和 `python match.py check candidate.cpp` 验证。运行正式选手程序无需 PyTorch、Python 环境或显卡。生成的比赛程序仍须通过上游编译和运行限制检查。
+
+用 78 场本地回放验证英文指南中的操作步骤。72 场训练对局提取出 23,935 个局面，6 场验证对局提取出 2,462 个局面。两张网络在 4060 上完成训练，打包后通过原版选手检查。这个小样本测试用于核验流程，实际参赛版本使用前文记录的正式权重。
 
 ## 数据边界
 

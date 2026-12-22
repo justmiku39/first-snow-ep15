@@ -111,7 +111,7 @@ def main():
         assert now["rank"] == timing["result"]["rank"]
         for field in ("duel_rating", "ffa_rating", "rating"):
             assert math.isclose(now[field], timing["result"][field], abs_tol=1e-5)
-        print(f"Timing retests only. Rank {now['rank']}, rating {now['rating']:+.3f}. Official run unchanged.")
+        print(f"Timing retests only. Rank {now['rank']}, rating {now['rating']:+.3f}. Original run unchanged.")
         return
     assert report["ranking"] == baseline["ranking"]
     for key in report["ranking"]:
@@ -121,6 +121,15 @@ def main():
         print(f"{result['rank']:2}. {key:24} {result['rating']:+8.2f}")
     print(f"Verified {len(matches):,} new rated games and {len(history):,} historical games.")
     if args.bootstrap:
+        if args.bootstrap == baseline["boot_requested"]:
+            for player in report["ranking"]:
+                assert report["players"][player]["rank_ci95"] == baseline["players"][player]["rank_ci95"]
+                for k in ("rating_ci95", "duel_rating_ci95", "ffa_rating_ci95"):
+                    live = report["players"][player][k]
+                    expected = baseline["players"][player][k]
+                    assert live == expected or (live and expected and len(live) == len(expected) and
+                        all(math.isclose(x, y, abs_tol=1e-5) for x, y in zip(live, expected)))
+            print("Verified map-resampled intervals for every player.")
         print("Map-resampled interval", report["players"][data["entry"]]["rating_ci95"])
 
 

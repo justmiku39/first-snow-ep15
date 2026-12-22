@@ -89,7 +89,7 @@ function reportLink(clip=null, frame=null) {
 }
 function updateLocation(clip=null, frame=null, hash=location.hash) {
   if (location.protocol === 'file:') return;
-  const url = reportLink(clip, frame);
+  const url = !clip && hash==='#compare' && window.comparisonLocation && !$('compare').hidden ? window.comparisonLocation() : reportLink(clip, frame);
   history.replaceState(null, '', url.search + (clip ? url.hash : hash));
 }
 function switchLanguage() {

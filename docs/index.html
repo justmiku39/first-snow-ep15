@@ -7,7 +7,7 @@
 <meta name="description" content="初雪，一份 C++17 格斗程序。对战《AI 算法对抗大赛》第十五集武林大会中的选手，逐局复盘、查看排名与训练过程。独立复测。">
 <title>初雪 · 武林大会 | First Snow</title>
 <link rel="icon" href="art/snow.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=ec5ddf9cec56">
+<link rel="stylesheet" href="style.css?v=f4116454763f">
 </head>
 <body>
 <a class="skip" href="#standings" data-en="Skip to results">跳到成绩</a>
@@ -37,11 +37,12 @@
 <div class="sticky"><div class="panel detail" id="duel"></div>
 <div class="remark" id="interval"></div><div id="ffaExplain" class="panel ffapanel"></div></div>
 </div><div class="panel study" id="mapCheck" hidden></div></section>
+<section id="compare" hidden></section>
 <section id="replays">
 <div class="heading"><div><div class="kicker">02　 /　 REPLAYS</div><h2 data-en="Featured replays">回放精选</h2><p data-en="Rebuilt from the referee’s log. Slow down a fight, jump to a hit, or use the arrow keys to step through it.">从真实裁判记录重绘。可以慢放，查看关键命中，或用方向键前后逐帧移动。</p></div></div>
 <div class="film" id="clips"></div>
 </section>
-<section id="fresh" hidden><div class="heading"><div><div class="kicker">03　 /　 NEW SEEDS</div><h2 data-en="Fresh seeds, same bot">换种子，再打一次</h2><p id="freshNote"></p></div><a id="freshDownload" class="textlink" href="#" data-en="Validation data ↗">下载复测数据 ↗</a></div><div class="freshgrid" id="freshCards"></div></section>
+<section id="fresh" hidden><div class="heading"><div><div class="kicker">03　 /　 NEW SEEDS</div><h2 data-en="Fresh seeds, same bot">换种子，再打一次</h2><p id="freshNote"></p></div><a id="freshDownload" class="textlink" href="#" data-en="Validation data ↗">下载复测数据 ↗</a></div><div class="freshgrid" id="freshCards"></div><div class="panel controlStudy" id="controlPanel" hidden></div></section>
 <section id="extras" hidden><div class="heading"><div><div class="kicker">03　 /　 EXHIBITIONS</div><h2 data-en="Exhibitions">高手加赛</h2><p data-en="Both sides in a 3-on-1 start with 3,000 total HP and friendly fire is on. Exhibitions do not affect ratings.">三对一双方总生命均为 3,000 点，开启友伤。以下结果单独统计。</p></div></div><div class="three" id="extraCards"></div></section>
 <section id="logbook"><div class="heading"><div><div class="kicker">04　 /　 MATCH LOG</div><h2 data-en="Match log">逐局记录</h2><p id="logHelp"></p></div><a id="download" class="textlink" href="#" data-en="Download match data ↗">下载脱敏数据 ↗</a></div>
 <div class="panel"><div class="filters"><select id="mode" aria-label="比赛模式" data-aria-en="Match format"></select><select id="op" aria-label="对手" data-aria-en="Opponent"></select><select id="map" aria-label="地图" data-aria-en="Map"></select><select id="outcome" aria-label="比赛结果" data-aria-en="Result"><option value="" data-en="All outcomes">全部结果</option><option value="1" data-en="Win">胜出</option><option value="0.5" data-en="Draw or tied first">平局或并列第一</option><option value="0" data-en="Loss or below first">落败或未夺冠</option></select><select id="seat" aria-label="初雪座位" data-aria-en="First Snow’s seat"><option value="" data-en="All seats">全部座位</option><option value="0" data-en="Seat 0">0 号位</option><option value="1" data-en="Seat 1">1 号位</option><option value="2" data-en="Seat 2">2 号位</option><option value="3" data-en="Seat 3">3 号位</option></select><select id="issue" aria-label="筛选故障对局" data-aria-en="Filter by referee faults"><option value="" data-en="All statuses">所有状态</option><option value="fault" data-en="With faults">有故障</option><option value="clean" data-en="No faults">无故障</option></select><button id="reset" class="mutebtn" data-en="Reset filters">重置条件</button></div>
@@ -62,11 +63,14 @@
 <p id="eventInfo"></p></dialog>
 <div role="status" id="notice" hidden></div>
 <!-- versions -->
+<script src="data/v4.js?v=a7dcc25ea39f"></script>
 <script src="data/v3.js?v=be23ab3851c0"></script>
 <script src="data/v2.js?v=daedb5778be6"></script>
 <script src="data/v1.js?v=fdeb79219376"></script>
 <!-- end versions -->
-<script src="language.js?v=6ab03d3b125c"></script>
-<script src="app.js?v=02bbd2b0479e"></script>
-<script src="replay.js?v=a7fd521c26bf"></script>
+<script src="language.js?v=a24d17f8ef81"></script>
+<script src="app.js?v=55b8b1eacf49"></script>
+<script src="replay.js?v=400455643625"></script>
+<script src="pairs.js?v=c3df1e94fbad"></script>
+<script src="pair-view.js?v=df3a6648eea9"></script>
 </body></html>

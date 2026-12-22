@@ -229,7 +229,8 @@ function renderNotes(){
     const r=d.retests;
     const timing=r?`We reran ${r.repeat_count} affected ranked games at lower concurrency, keeping the map, seeds and seats. The reruns recorded ${r.faults} further faults and ${r.changed} changes in outcome. Substituting these results puts First Snow at rank ${r.rank} with ${pts(r.rating)} points. All main figures use the referee’s original rulings.`:
       'We reran the game affected by Helium’s timeout. A loss became a win. Replacing this one result left First Snow in first place at +555.1. The main table retains the original loss.';
-    notes.splice(-1,0,[T('计时故障与复测','What changed in the timing retests?'),T(d.sensitivity,timing)]);
+    const own=d.version==='v4'?T('初雪与 WorkBuddy 在第 1,352 步同时超时。重打时初雪没有再超时，两局终局余血均为 974 比 298。',' In b121/36 both First Snow and WorkBuddy timed out at step 1,352. The rerun had no faults and ended at the same 974–298 HP.'):'';
+    notes.splice(-1,0,[T('计时故障与复测','What changed in the timing retests?'),T(d.sensitivity,timing)+own]);
   }
   if(d.fresh)notes.splice(-1,0,[T('额外测试如何安排','How were the extra games scheduled?'),T(d.fresh.note,extraNote(d))]);
   $('about').innerHTML=notes.map(([q,p,h])=>`<details><summary>${safe(q)}</summary><p>${safe(p)}</p>${h?'<code>'+safe(h)+'</code>':''}</details>`).join('');
@@ -321,7 +322,7 @@ function renderRun(keepView=false){
   for(const k of filters)$(k).value=previous[k];
   $('logHelp').textContent=T(`记录 ${fmt(data.n)} 局。余血、座位和击杀均指初雪。标 ▶ 的局号可播放，* 代表该局初雪或对手出现过故障。`,
     `${fmt(data.n)} matches from First Snow’s perspective. Select ▶ to replay a featured match. An asterisk marks a referee fault by any player.`);
-  renderGroups();displayScores();renderMapCheck();sortTable();focusDuel();apply(!keepView);renderClips();
+  renderGroups();displayScores();renderMapCheck();renderControl();window.renderComparison?.();sortTable();focusDuel();apply(!keepView);renderClips();
 }
 async function loadVersion(id){
   const lock=++epoch;
@@ -372,4 +373,21 @@ function renderMapCheck(){
      <p>${T('每次从历史和新增对局中去掉同一张地图，重新计算全榜。图中显示初雪比最高分对手多或少多少分。','Each test removes one map from both new and historical games, then refits the entire field. The bars show First Snow’s rating minus the top rival’s. ')}${condition}</p>
      <a class="textlink" href="${dataLink('map-check.csv')}">${T('下载复算表','Download map checks')} ↗</a></div>
      <div class="studyPlot"><div class="studyRow studyLegend"><span>${T('去掉地图','Map left out')}</span><span>${T('落后　 /　 领先','Behind　 /　 Ahead')}</span><span>${T('分差','Gap')}</span><span>${T('名次','Rank')}</span></div>${rows}</div>`;
+}
+
+function renderControl(){
+  const box=$('controlPanel'),stats=data.control;
+  box.hidden=!stats;
+  if(!stats){box.replaceChildren();return}
+  const rows=[
+    [T('单挑','Duels'),stats.duel_all],
+    [T('四人战两两比较','Four-player comparisons'),stats.ffa_all]
+  ];
+  const cells=rows.map(([title,r])=>`<tr><td>${title}</td><td>${fmt(r.n)}</td><td>${(100*r.base).toFixed(2)}%</td><td>${(100*r.test).toFixed(2)}%</td>
+      <td class="${r.delta<0?'loss':'win'}">${r.delta>0?'+':''}${r.delta.toFixed(2)} ${T('个百分点','pp')}</td></tr>`).join('');
+  box.innerHTML=`<h3>${T('同一组新种子，两版重赛','A second test on matched seeds')}</h3>
+    <p>${T('另用 v3 重打了上面 1,440 场单挑和混战，逐局匹配 v4 的阵容、地图、种子和座位。两版都已封存。这组对照与 v3 页面原有的验证赛使用不同种子。变化按未取整的得分率计算。',
+     'We also ran v3 on the 1,440 duels and free-for-alls above. Both frozen builds faced the same rivals, maps, seeds and seats. This control is separate from the original v3 validation set. Changes use unrounded scores.')}</p>
+    <div class="scroll"><table class="controlTable"><thead><tr><th>${T('得分率','Score')}</th><th>${T('场数','Matches')}</th><th>v3</th><th>v4</th><th>${T('变化','Change')}</th></tr></thead><tbody>${cells}</tbody></table></div>
+    <a class="textlink" href="${dataLink('paired-fresh.csv')}">${T('含无故障配对的对照表','Results with and without faults')} ↗</a>`;
 }

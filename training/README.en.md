@@ -31,6 +31,8 @@ python -X utf8 learn.py r3
 
 Both scripts use the `r3` tag in this example. The trained files are `r3/policy.pt` and `r3/value.pt`. For an independent second round, repeat in a separate scratch copy with a different match list. Keep each set together. The published match summaries omit frame-level training inputs, so they cannot reconstruct the original checkpoints.
 
+We tested the example on 78 local referee replays. The split produced 23,935 training positions and 2,462 validation positions across 72 and 6 games, respectively. Both models trained on an RTX 4060 Laptop GPU, and the resulting test bot passed the upstream match check. This small example only checks that the pipeline works. The rated builds use the larger data sets described above.
+
 ## Export the networks
 
 Suppose the two working copies are `scratch/round1` and `scratch/round2` under the repository root. From the root, run the following commands with fresh output filenames.

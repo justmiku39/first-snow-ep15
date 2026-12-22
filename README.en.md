@@ -6,16 +6,33 @@
 
 A single-file C++17 fighting bot built for Episode 15 of Meow AI Arena.
 
-[**Open the English match report**](https://justmiku39.github.io/first-snow-ep15/?lang=en) · [中文说明](README.md) · [C++ source](players/v3/player.cpp) · [Full standings](results/v3/ranking.en.csv)
+[**Open the English match report**](https://justmiku39.github.io/first-snow-ep15/?lang=en) · [中文说明](README.md) · [C++ source](players/v4/player.cpp) · [Full standings](results/v4/ranking.en.csv)
 
 </div>
 
-## The 31-player result
+## The 31-player results
+
+### Revised build · v4
+
+First Snow finished **1st out of 31** with a rating of **+567.24**, 22.65 points ahead of the two-hour GPT-6.3 bot (+544.59). Across 1,000 map resamples, its 95% rank interval was 1st to 3rd. The 95% interval for the lead was -33.63 to +107.98 points. A different set of maps could change the order. The report opens on the revised build.
+
+[**Revised match report**](https://justmiku39.github.io/first-snow-ep15/?lang=en&v=v4) · [Run notes and checks](players/v4/README.en.md) · [Paired comparison CSV](results/v4/paired.csv) · [Watch both versions side by side](https://justmiku39.github.io/first-snow-ep15/?lang=en&v=v4&case=b001%2F30&tick=1733#compare)
+
+We kept the two networks from v3 and changed endgame timing, jumps against chain attacks and pursuit in free-for-alls. We had already seen the v3 results. After freezing the revision, we ran every match again with the same opponents, maps, seeds and seats. The duel score rose by 0.60 percentage points. In four-player games, the pairwise score rose by 0.20 percentage points.
+
+- **7,200 duels** produced 6,725 W · 218 D · 257 L. The bot finished first alone in 582 of 672 free-for-alls and averaged 1.32 kills per game.
+- The original engine reproduced all 12,572,898 simulation steps. The main rating retains the referee’s original decisions in all 18 games with timing faults. First Snow timed out once. Retesting those 18 games at lower concurrency left it in first place.
+- A separate set of **1,640 games** gave a duel score of 92.18%, 260 sole firsts in 360 FFAs, 68 team raid wins and 5 solo defense wins in 100 attempts each. These games used different seeds from the original v3 validation run and do not enter the standings.
+
+We replayed the 1,440 new individual fixtures with v3 as a control. The duel score went from 92.82% to 92.18%, and the FFA pairwise score from 85.65% to 86.53%. [Matched control data](results/v4/paired-fresh.csv).
+
+### First 31-player challenge · v3
 
 First Snow placed **1st of 31** in an independent expansion of the community tournament. Its overall rating was **+554.80**, ahead of the two-hour GPT-6.3 bot at **+550.85**. The lead was narrow. Resampling whole maps 1,000 times gave a 95% rank interval of 1st to 3rd and a gap interval of −51.53 to +84.32 points.
 
 | Run | Overall rank | Rating | Duel score | Sole first in four-player games | Duels vs. GPT-6.3 (2h) |
 |---|---:|---:|---:|---:|---:|
+| [Revised · 31](https://justmiku39.github.io/first-snow-ep15/?lang=en&v=v4) | **1 / 31** | +567.24 | 94.92% | 582 / 672 | 182 W · 45 D · 13 L |
 | [Challenge · 31](https://justmiku39.github.io/first-snow-ep15/?lang=en&v=v3) | **1 / 31** | +554.80 | 94.32% | 590 / 672 | 147 W · 61 D · 32 L |
 | [Tuned · 21](https://justmiku39.github.io/first-snow-ep15/?lang=en&v=v2) | **1 / 21** | +641.74 | 95.13% | 607 / 672 | 178 W · 27 D · 35 L |
 | [Original · 21](https://justmiku39.github.io/first-snow-ep15/?lang=en&v=v1) | 4 / 21 | +398.84 | 79.15% | 547 / 672 | 122 W · 7 D · 111 L |
@@ -28,15 +45,17 @@ We used Codex to develop, train and test First Snow without a development time l
 
 A jab can land on the fifth frame. Each bot sees opponents six frames late. First Snow combines the delayed observation with its own recent actions to reconstruct the current state. A policy network predicts plausible enemy actions. The official physics engine simulates short sequences, then a value network estimates further HP loss. The bot weighs attacks, evasion and position before returning its next move.
 
-- The two networks are embedded as 8-bit weights in [one C++ file](players/v3/player.cpp). The bot runs on the CPU. Training used an RTX 4060 Laptop GPU.
-- The 31-player build keeps the earlier policy network. Its value network was trained on a mix of local matches against original and community entries. We split 6,046 games by match, using 5,580 for training and 466 for validation. The network predicts HP loss over 21 frames.
+- The two networks are embedded as 8-bit weights in [one C++ file](players/v4/player.cpp). The bot runs on the CPU. Training used an RTX 4060 Laptop GPU.
+- Both 31-player builds keep the earlier policy network. Their value network was trained on a mix of local matches against original and community entries. We split 6,046 games by match, using 5,580 for training and 466 for validation. The network predicts HP loss over 21 frames.
 - Decision inputs include position, ability, timing, seat and the map. The bot does not choose a tactic by display name. The published code includes the weights. Raw training replays and other entrants’ programs stay out of this repository.
 
 See the [training pipeline](training/v2/), [mixed-network notes](training/v3/) and [quantization script](training/v3/combine.py). For a short English walkthrough, read the [training guide](training/README.en.md).
 
-## What counts toward the rating
+## How the 31-player ratings work
 
 We retained all **174,192 historical matches** from [the community study](https://github.com/darios-horse/meow-arena-ep15/tree/69344948464a551f821345c075b4e0b38e40c250/full30) and added **7,872 matches** involving First Snow. The [upstream scorer](https://github.com/chen-006/meow-ai-arena/tree/8368186ced430649a8d615022792804e96727209/fight/tournament) refit the entire 182,064-match field.
+
+The next table shows the first 31-player run, v3. See [v4 results](players/v4/README.en.md) for the revised build.
 
 | Duel opponents | Matches | Wins | Draws | Losses | Score |
 |---|---:|---:|---:|---:|---:|
@@ -54,7 +73,7 @@ The top four places award 3, 2, 1 and 0 points, sharing the points for tied plac
 
 For each 21-player run, we retained 108,672 historical games and added 4,800 duels and 672 FFAs using the two-hour GPT bot’s FFA schedule. A further 480 exhibitions per run are listed separately.
 
-## Checks and limitations
+## Checks and limitations for v3
 
 Removing each map in turn from both the history and the new games gave [six firsts, two seconds and one third](results/v3/map-check.csv). Without Temple, First Snow dropped to third. The main table uses the complete schedule.
 
@@ -76,12 +95,12 @@ Each opponent appeared in 36 validation FFAs. Against GPT-6.3 (2h), First Snow s
 Use Windows x64, Python 3.10+ and a C++17 compiler. We used [w64devkit GCC 16.2.0](https://github.com/skeeto/w64devkit/releases/tag/v2.12.1). Put `g++` on the current terminal’s search path and place this repository next to [the pinned arena checkout](https://github.com/chen-006/meow-ai-arena/tree/8368186ced430649a8d615022792804e96727209/fight). Open PowerShell in the `meow-ai-arena` root.
 
 ```powershell
-Copy-Item -LiteralPath ..\first-snow-ep15\players\v3\player.cpp -Destination .\fight\workspace\snow-v3.cpp
+Copy-Item -LiteralPath ..\first-snow-ep15\players\v4\player.cpp -Destination .\fight\workspace\snow-v4.cpp
 Set-Location fight
 python -X utf8 build_engine.py
 Set-Location workspace
-python -X utf8 match.py check snow-v3.cpp
-python -X utf8 match.py duel snow-v3.cpp strong --games 40
+python -X utf8 match.py check snow-v4.cpp
+python -X utf8 match.py duel snow-v4.cpp strong --games 40
 ```
 
 Some entries adjust search depth to the available CPU time. A live rerun can differ from a stored match.
@@ -92,6 +111,13 @@ Use the [pinned community checkout](https://github.com/darios-horse/meow-arena-e
 
 ```powershell
 $base = "../meow-arena-ep15/full30/matches.jsonl.gz"
+python -X utf8 scripts/check_records.py v4 --history $base
+python -X utf8 scripts/score_run.py ../meow-ai-arena/fight v4 --base $base --bootstrap 1000
+python -X utf8 scripts/check_extra.py v4
+python -X utf8 scripts/paired_field.py v3 v4
+python -X utf8 scripts/paired_field.py v3 v4 --validation
+python -X utf8 scripts/map_check.py ../meow-ai-arena/fight v4 --base $base
+python -X utf8 scripts/score_run.py ../meow-ai-arena/fight v4 --base $base --retest
 python -X utf8 scripts/check_records.py v3 --history $base
 python -X utf8 scripts/score_run.py ../meow-ai-arena/fight v3 --base $base --bootstrap 1000
 python -X utf8 scripts/check_extra.py v3

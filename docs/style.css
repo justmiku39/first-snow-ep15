@@ -219,3 +219,75 @@ html:lang(en) .studyIntro h3{font-family:Georgia,'Times New Roman',serif;letter-
 @media(max-width:1050px){.study{grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:26px}.studyRow{grid-template-columns:92px 1fr 51px 42px;gap:6px}}
 @media(max-width:800px){.study{grid-template-columns:minmax(0,1fr);gap:16px;padding:17px}.studyIntro p{font-size:13px}.studyRow{font-size:13px}.studyLegend{font-size:12px}}
 @media(max-width:460px){.study{padding:15px}.studyRow{grid-template-columns:70px 1fr 42px 38px;gap:5px;font-size:12px}.studyRow small{display:none}.studyLegend{font-size:10px}.studyLegend span:nth-child(2){font-size:0}.studyLegend span:nth-child(2):before{content:"−    /    +";font-size:11px}}
+
+/* Paired matches use one timebase, with the same camera and zoom for both builds. */
+.duoCard{padding:clamp(16px,2.1vw,27px)}
+#pairCases,.duoTools,.duoLine,.laneTitle,.pairReadout,.miniPlayer>div:first-child{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#pairCases{gap:8px}
+#pairCases button,.duoTools button,.duoTools select{padding:7px 13px;border-radius:8px;background:#f3f7f9;border:1px solid #d6e2e7;color:#284858;font-weight:570;font-size:13px;line-height:1.5;white-space:nowrap}
+#pairCases button[aria-pressed=true],.duoTools #pairToggle{color:#fff;background:#0d6060;border-color:#0d6060}
+#pairCases button:hover,.duoTools button:hover{border-color:#408b85}
+.duoTools button:disabled{opacity:.54}
+.duoLine,.laneTitle,.pairReadout,.miniPlayer>div:first-child{justify-content:space-between}
+.duoLine{margin:17px 0 12px;line-height:1.4}
+.duoLine strong{font-size:17px}
+.duoLine span,.pairReadout{color:#516e81;font-size:13px}
+.lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.duoLane{border-radius:12px;overflow:hidden;background:#091f30;color:#d6e8ef}
+.laneTitle{padding:10px 16px;border-bottom:1px solid #ffffff26;background:#0e293b;line-height:1.5}
+.laneTitle strong{font-size:15px;letter-spacing:.02em}
+.laneTitle span{font-size:12px;color:#c2d2de}
+.laneTitle b{font-size:13px;margin-left:7px}
+.laneTitle .won{color:#90eee4}.laneTitle .lost{color:#ff9776}.laneTitle .equal{color:#ffdf9b}
+.pairHUD{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding:12px 16px 8px;font-size:12px}
+.miniPlayer.snow{color:#96f2ed}.miniPlayer.rival{color:#ff9a79}
+.miniPlayer>div:first-child{flex-wrap:nowrap;line-height:1.5;gap:8px}
+.miniPlayer b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px}
+.miniPlayer span{font-size:12px;font-weight:500;white-space:nowrap;color:#d4e3ed}
+.pairBar{height:6px;border-radius:2px;background:#243f4f;overflow:hidden;margin:5px 0 3px}
+.pairBar i{display:block;background:currentColor;height:100%}
+.duoLane canvas{display:block;width:100%;height:auto}
+.pairReadout{margin:15px 0 3px}
+.pairReadout b{color:#12635d}
+.pairTrack{position:relative;height:25px;display:flex;align-items:center;margin-bottom:8px}
+.pairTrack i{position:absolute;top:1px;bottom:0;border-radius:4px;border-left:3px solid #d26b4b;pointer-events:none}
+#pairTime{padding:0;margin:0;width:100%;accent-color:#1c8478;cursor:pointer}
+#pairCopy{margin-left:auto}
+#pairURL{display:block;width:100%;padding:7px 10px;font-size:13px;border-radius:6px;border:1px solid #c9d9e1;color:var(--ink);margin-top:10px}
+.pairNote{color:#38566a;border-top:1px solid #dce7eb;font-size:14px;line-height:1.73;margin:18px 0 0;padding-top:15px}
+@media(max-width:920px){
+ .laneTitle{padding:8px 12px}.pairHUD{gap:10px;padding:8px 12px 5px}.miniPlayer b{font-size:12px}
+ .miniPlayer span{font-size:11px}.duoCard{padding:15px}.duoTools{gap:7px}
+ .duoTools button,.duoTools select{padding:6px 9px;font-size:12px}
+}
+@media(max-width:740px){
+ .lanes{grid-template-columns:1fr;gap:8px}.duoLine span{font-size:12px}
+ #pairCases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #pairCases button{font-size:12px;padding:6px 4px}
+ .duoLane canvas{max-height:238px;object-fit:contain}
+ .duoLine{gap:6px;margin:13px 0 10px}
+ .duoLine strong{font-size:15px}
+ .pairReadout{font-size:12px}
+ .pairNote{margin-top:12px;padding-top:12px;font-size:13px}
+ #pairCopy{margin-left:0}.pairBar{margin:2px 0;height:4px}
+ .laneTitle strong{font-size:13px}.laneTitle{padding:5px 10px}
+ .pairHUD{line-height:1.3;padding:5px 10px}
+ .duoTools button,.duoTools select{font-size:12px;padding:6px 8px}
+}
+@media(max-width:400px){
+ .duoCard{padding:10px}
+ #pairCases button{white-space:normal;font-size:11.5px}
+ .duoTools{gap:5px}
+ .duoTools button,.duoTools select{font-size:11px;padding:5px 6px}
+ .miniPlayer b{font-size:11px}.miniPlayer span{font-size:10px}
+ .miniPlayer>div:first-child{gap:3px}
+}
+
+.controlStudy{margin-top:18px;padding:22px 24px}
+.controlStudy h3{font-size:19px;margin:0}
+.controlStudy p{font-size:14px;line-height:1.65;margin:6px 0 12px;color:#486674;max-width:900px}
+.controlStudy .controlTable{min-width:525px;table-layout:auto}
+.controlTable td,.controlTable th{text-align:right}
+.controlTable td:first-child,.controlTable th:first-child{width:auto;text-align:left}
+.controlStudy .textlink{display:inline-block;margin-top:14px}
+@media(max-width:650px){.controlStudy{padding:15px}.controlStudy p{font-size:13px}.controlStudy .controlTable{min-width:460px}.controlStudy td,.controlStudy th{font-size:12px;padding:9px}}
