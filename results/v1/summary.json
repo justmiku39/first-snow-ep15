@@ -4185,5 +4185,7 @@
     "sarvam": "Sarvam",
     "cohere": "Cohere Command A+"
   },
-  "source": "players/v1/player.cpp"
+  "source": "players/v1/player.cpp",
+  "auditNote": "全部 8,715,757 个模拟步逐帧核验通过。有故障的 7 局降低并行数重打后无故障，胜负不变。",
+  "matchNote": "初版对两小时版 GPT 的 240 局中，双方有 188 局在同血时一起于最后 11 帧发动瞬身大招。这 188 局全部是 0 号位先命中。"
 }
